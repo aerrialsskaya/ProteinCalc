@@ -60,10 +60,10 @@
                 <div class="relative z-10">
                     <p class="text-indigo-200 text-sm font-semibold mb-1 uppercase tracking-wider">Итого белка</p>
                     <div class="flex items-baseline">
-                        <span id="res" class="text-6xl font-black tracking-tighter">—</span>
+                        <span id="res" class="text-6xl font-black tracking-tighter">0</span>
                         <span class="text-2xl font-medium ml-2 text-indigo-200">г</span>
                     </div>
-                    <p class="mt-1 text-sm font-medium text-indigo-100">Фенилаланин <strong id="phe" class="text-white">—</strong></p>
+                    <p class="mt-1 text-sm font-medium text-indigo-100">Фенилаланин <strong id="phe" class="text-white">0 мг</strong></p>
                 </div>
                 <!-- Decorative circle (сохранен) -->
                 <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-indigo-500 rounded-full opacity-50"></div>
@@ -135,7 +135,7 @@
                         <span id="daily-total" class="text-6xl font-black tracking-tighter">0</span>
                         <span class="text-2xl font-medium ml-2 text-slate-500">г</span>
                     </div>
-                    <p class="mt-1 text-sm text-slate-300">Фенилаланин <strong id="daily-phe" class="text-white">—</strong></p>
+                    <p class="mt-1 text-sm text-slate-300">Фенилаланин <strong id="daily-phe" class="text-white">0 мг</strong></p>
                 </div>
                 <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-white rounded-full opacity-5"></div>
             </div>
@@ -239,9 +239,12 @@
                 : phe100 == null ? 'ФА ≈ 50 мг/г белка · Уточнить'
                 : 'ФА · ' + format(phe100) + ' мг на 100 г · Изменить';
 
-            if (!(y >= 0 && y <= 100 && z > 0 && Number.isFinite(z * 100000))) {
-                resDisplay.innerText = '—';
-                pheDisplay.innerText = '—';
+            const invalidProtein = yInput.value.trim() !== '' && !(y >= 0 && y <= 100);
+            const invalidWeight = zInput.value.trim() !== '' && !(z >= 0 && Number.isFinite(z * 100000));
+            const invalid = invalidProtein || invalidWeight;
+            if (invalid || Number.isNaN(y) || !z) {
+                resDisplay.innerText = invalid ? '—' : '0';
+                pheDisplay.innerText = invalid || !validPhe ? '—' : '0 мг';
                 return;
             }
 
