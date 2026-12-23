@@ -259,12 +259,16 @@
             const prev = calcHistory[0];
             if (prev && prev.y === y && prev.z === z && (prev.phe100 ?? null) === phe100) return;
 
-            const entry = { y, z, phe100, id: Date.now(), added: false };
+            const entry = { y, z, phe100, id: Date.now() };
             calcHistory.unshift(entry);
             calcHistory = calcHistory.slice(0, 5);
             
             localStorage.setItem('tempHistory', JSON.stringify(calcHistory));
             renderHistory();
+        }
+
+        function isInDaily(id) {
+            return dailyLog.some(entry => entry.id === id);
         }
 
         function renderHistory() {
@@ -282,8 +286,8 @@
                                 <div class="text-xs">ФА ${entryPhe(item)}</div>
                             </div>
                             <!-- Кнопка добавления -->
-                            <button onclick="addToDaily(${item.id})" class="h-9 w-9 rounded-xl flex items-center justify-center transition-all ${item.added ? 'bg-green-100 text-green-600' : 'bg-indigo-50 text-indigo-500 hover:bg-indigo-100'}">
-                                ${item.added ? 
+                            <button onclick="addToDaily(${item.id})" class="h-9 w-9 rounded-xl flex items-center justify-center transition-all ${isInDaily(item.id) ? 'bg-green-100 text-green-600' : 'bg-indigo-50 text-indigo-500 hover:bg-indigo-100'}">
+                                ${isInDaily(item.id) ?
                                     '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : 
                                     '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>'}
                             </button>
@@ -294,24 +298,19 @@
         }
 
         function addToDaily(id) {
-            const index = calcHistory.findIndex(i => i.id === id);
-            if (index === -1) return;
-            const item = calcHistory[index];
+            const item = calcHistory.find(entry => entry.id === id);
+            if (!item || isInDaily(id)) return;
 
-            if (item.added) return; // Уже добавлено
-
-            // Добавляем в лог
             dailyLog.unshift({ ...item, addedAt: Date.now() });
-            calcHistory[index].added = true; // Меняем статус в истории
-
-            // Сохраняем
-            localStorage.setItem('dailyLog', JSON.stringify(dailyLog));
-            localStorage.setItem('tempHistory', JSON.stringify(calcHistory));
+            saveDaily();
 
             // Визуальная отдача
             if (navigator.vibrate) navigator.vibrate(20);
             navDot.classList.remove('hidden');
+        }
 
+        function saveDaily() {
+            localStorage.setItem('dailyLog', JSON.stringify(dailyLog));
             renderHistory();
             renderDaily();
         }
@@ -344,15 +343,13 @@
 
         function removeFromDaily(addedAt) {
             dailyLog = dailyLog.filter(i => i.addedAt !== addedAt);
-            localStorage.setItem('dailyLog', JSON.stringify(dailyLog));
-            renderDaily();
+            saveDaily();
         }
 
         function clearDay() {
             if(confirm('Очистить весь день?')) {
                 dailyLog = [];
-                localStorage.setItem('dailyLog', JSON.stringify(dailyLog));
-                renderDaily();
+                saveDaily();
             }
         }
 
